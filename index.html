@@ -2,106 +2,297 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#17132b">
 <title>Pet Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: var(--tg-theme-bg-color, #15131f);
-    --text: var(--tg-theme-text-color, #ffffff);
-    --hint: var(--tg-theme-hint-color, #9a97b0);
-    --card: var(--tg-theme-secondary-bg-color, #211e33);
-    --btn: var(--tg-theme-button-color, #7c5cff);
-    --btnt: var(--tg-theme-button-text-color, #ffffff);
+    --ink: #17132b; --ink2: #221c3d; --ink3: #2d2650; --line: rgba(255,255,255,.08);
+    --text: #f4f2ff; --muted: #9d97bd;
+    --coral: #ff5d8f; --amber: #ffc24b; --sky: #4cc9f0; --mint: #43e0a0; --red: #ff5d6c; --violet: #a78bfa;
+    --font: 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --display: 'Unbounded', 'Onest', system-ui, sans-serif;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font-family: -apple-system, system-ui, Roboto, sans-serif; padding: 12px 12px 84px; min-height: 100vh; }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .chip { background: var(--card); padding: 6px 12px; border-radius: 20px; font-size: 14px; font-weight: 700; }
-  .stage { position: relative; height: 230px; border-radius: 20px; display: flex;
-    align-items: center; justify-content: center; overflow: hidden; }
-  .pet { position: relative; font-size: 110px; line-height: 1; animation: bob 2.4s ease-in-out infinite; }
-  .pet .hat { position: absolute; top: -36px; left: 50%; transform: translateX(-50%); font-size: 58px; }
-  .pet .face { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); font-size: 50px; }
-  @keyframes bob { 50% { transform: translateY(-8px); } }
-  .card { background: var(--card); border-radius: 16px; padding: 12px 14px; margin-top: 10px; }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .name { font-size: 20px; font-weight: 800; }
-  .sub { color: var(--hint); font-size: 13px; }
-  .bar { height: 10px; background: #0003; border-radius: 6px; overflow: hidden; margin: 4px 0 10px; }
-  .bar > i { display: block; height: 100%; background: var(--btn); border-radius: 6px; transition: width .3s; }
-  .bar.hp > i { background: #3ecf6e; }
-  .bar.hp.low > i { background: #e5484d; }
-  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  button.b { background: var(--btn); color: var(--btnt); border: none; border-radius: 12px;
-    padding: 12px 8px; font-size: 15px; font-weight: 700; }
-  button.b:disabled { opacity: .35; }
-  button.b.alt { background: var(--card); color: var(--text); border: 1px solid #fff2; }
-  .slot-title { font-weight: 800; margin: 14px 0 6px; }
-  .items { display: flex; flex-wrap: wrap; gap: 8px; }
-  .item { background: var(--card); border: 2px solid transparent; border-radius: 12px; padding: 8px 10px;
-    text-align: center; min-width: 78px; font-size: 12px; }
-  .item .e { font-size: 28px; display: block; }
-  .item.on { border-color: var(--btn); }
-  .nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--card);
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 6px; }
-  .nav button { flex: 1; background: none; border: none; color: var(--hint); font-size: 12px; padding: 6px; border-radius: 10px; }
-  .nav button span { display: block; font-size: 22px; }
-  .nav button.active { color: var(--text); background: #fff1; }
-  .vs { display: flex; justify-content: space-around; align-items: flex-start; text-align: center; }
-  .vs .big { font-size: 64px; line-height: 1.1; }
-  .vs > div { width: 44%; }
-  .log { min-height: 44px; text-align: center; font-size: 14px; color: var(--hint); margin: 10px 0 4px; }
-  .moves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); background: #000c; color: #fff;
-    padding: 8px 14px; border-radius: 12px; font-size: 14px; z-index: 9; }
-  input.t { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #fff3; background: var(--card);
-    color: var(--text); font-size: 16px; margin-top: 8px; }
-  .pick { display: flex; gap: 10px; justify-content: center; margin: 14px 0; font-size: 46px; }
-  .pick span { padding: 8px; border-radius: 14px; border: 2px solid transparent; }
-  .pick span.on { border-color: var(--btn); background: var(--card); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--ink); color: var(--text); font-family: var(--font); }
+  body { min-height: 100vh; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+  #app { max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; }
+  button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+  button:focus-visible, .field-in:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
+  button:disabled { cursor: default; }
+  .ic { display: block; flex: none; }
+
+  /* Сцена */
+  .stage { position: relative; height: 300px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 30px; }
+  .stage.compact { height: 250px; }
+  .stage::before { content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%; left: 50%; top: -120px;
+    transform: translateX(-50%); background: radial-gradient(circle, rgba(255,255,255,.28), rgba(255,255,255,0) 62%); }
+  .pet { position: relative; width: 210px; height: 210px; animation: bob 3.2s ease-in-out infinite; }
+  .pet svg { width: 100%; height: 100%; overflow: visible; display: block; }
+  @keyframes bob { 50% { transform: translateY(-7px); } }
+  .eye { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+
+  .top { position: absolute; left: 14px; right: 14px; top: max(14px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+  .lvl { position: relative; width: 44px; height: 44px; }
+  .lvl svg { position: absolute; inset: 0; }
+  .lvl b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 14px; color: #fff; }
+  .pills { display: flex; gap: 8px; }
+  .pill { display: flex; align-items: center; gap: 6px; background: rgba(15,10,40,.38); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    padding: 8px 12px; border-radius: 999px; font-weight: 600; font-size: 14px; color: #fff; font-variant-numeric: tabular-nums; }
+  .pill .ic { color: var(--amber); }
+  .pill.r .ic { color: #fff; }
+
+  /* Панель */
+  .sheet { position: relative; margin-top: -28px; background: var(--ink); border-radius: 28px 28px 0 0; padding: 22px 18px 112px; min-height: calc(100vh - 272px); }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .sub { color: var(--muted); font-size: 14px; margin-top: 4px; line-height: 1.4; }
+  .xpline { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin: 16px 0 6px; font-variant-numeric: tabular-nums; }
+  .track { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: 99px; transition: width .4s; }
+
+  .meters { display: grid; gap: 14px; margin-top: 22px; }
+  .meter { display: flex; gap: 12px; align-items: center; }
+  .mi { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.07); color: var(--c); flex: none; }
+  .mm { flex: 1; min-width: 0; }
+  .ml { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  .ml b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 26px; }
+  .act { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 18px; background: var(--ink2); font-size: 13px; font-weight: 600; transition: transform .12s; }
+  .act:active:not(:disabled) { transform: scale(.95); }
+  .act:disabled { opacity: .4; }
+  .act .ai { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: var(--c); color: #17132b; }
+  .act small { font-size: 11px; font-weight: 500; color: var(--muted); display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .dot { position: absolute; top: 8px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--coral); }
+
+  .primary { width: 100%; padding: 15px; border-radius: 16px; background: var(--coral); color: #fff; font-weight: 700; font-size: 16px; transition: transform .12s; }
+  .primary:active:not(:disabled) { transform: scale(.98); }
+  .primary:disabled { opacity: .4; }
+  .ghost { width: 100%; padding: 14px; border-radius: 16px; background: var(--ink2); font-weight: 600; font-size: 15px; }
+
+  /* Гардероб */
+  .seg { display: flex; gap: 4px; background: var(--ink2); padding: 4px; border-radius: 14px; }
+  .seg button { flex: 1; padding: 10px 0; border-radius: 11px; font-weight: 600; font-size: 14px; color: var(--muted); }
+  .seg button.on { background: var(--ink3); color: var(--text); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 16px; }
+  .tile { display: flex; flex-direction: column; align-items: stretch; gap: 6px; text-align: left; padding: 8px; border-radius: 18px; background: var(--ink2); border: 2px solid transparent; }
+  .tile.sel { border-color: var(--coral); }
+  .tp { aspect-ratio: 1; border-radius: 12px; background: var(--ink3); display: grid; place-items: center; overflow: hidden; }
+  .tp svg { width: 100%; height: 100%; display: block; }
+  .tp.none { border: 2px dashed rgba(255,255,255,.18); background: transparent; color: var(--muted); }
+  .sw { width: 100%; height: 100%; }
+  .tn { font-size: 13px; font-weight: 600; padding: 0 2px; }
+  .ts { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; padding: 0 2px; min-height: 16px; }
+  .ts .ic { color: var(--amber); }
+  .ts.worn, .ts.worn .ic { color: var(--mint); }
+
+  /* Арена */
+  .league { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; background: var(--ink2); margin-top: 18px; }
+  .lg { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--lc); color: #17132b; flex: none; }
+  .league b { font-family: var(--display); font-size: 18px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 20px; }
+  .stat { padding: 12px 6px; border-radius: 16px; background: var(--ink2); text-align: center; }
+  .stat b { display: block; font-family: var(--display); font-size: 20px; margin-bottom: 2px; }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .note { color: var(--muted); font-size: 13px; line-height: 1.45; text-align: center; margin: 12px 4px 0; }
+
+  .field { position: relative; height: 330px; overflow: hidden; background: linear-gradient(170deg, #4b2fd0, #1d1250); }
+  .field::before { content: ""; position: absolute; width: 440px; height: 440px; border-radius: 50%; left: 50%; top: -150px; transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(255,255,255,.2), rgba(255,255,255,0) 62%); }
+  .hps { position: absolute; left: 14px; right: 14px; top: max(14px, env(safe-area-inset-top)); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; z-index: 2; }
+  .hp { background: rgba(15,10,40,.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 16px; padding: 10px 12px; min-width: 0; }
+  .hp.r { text-align: right; }
+  .hpn { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hpl { font-size: 12px; color: rgba(255,255,255,.7); }
+  .hp .track { margin-top: 8px; height: 10px; }
+  .hp .track i { background: var(--mint); }
+  .hp.low .track i { background: var(--red); }
+  .hpv { font-size: 12px; margin-top: 4px; font-variant-numeric: tabular-nums; color: rgba(255,255,255,.85); }
+  .fighters { position: absolute; left: 0; right: 0; bottom: 26px; display: flex; justify-content: space-between; padding: 0 10px; }
+  .fighter { position: relative; width: 46%; max-width: 190px; aspect-ratio: 1; }
+  .fighter svg { width: 100%; height: 100%; overflow: visible; display: block; }
+  .fighter.opp .mir { transform: scaleX(-1); }
+  .fighter.hit .fsvg { animation: hit .45s; }
+  @keyframes hit { 20% { transform: translateX(-8px) rotate(-3deg); } 40% { transform: translateX(8px) rotate(3deg); } 60% { transform: translateX(-5px); } }
+  .dmg { position: absolute; left: 50%; top: 4%; font-family: var(--display); font-weight: 700; font-size: 26px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); animation: float 1s ease-out forwards; pointer-events: none; }
+  @keyframes float { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -46px); } }
+
+  .log { min-height: 44px; text-align: center; font-size: 14px; color: var(--muted); padding: 0 6px; line-height: 1.45; }
+  .moves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .mv { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 4px; border-radius: 18px; background: var(--ink2); font-size: 15px; font-weight: 700; transition: transform .12s; }
+  .mv:active { transform: scale(.96); }
+  .mv .mic { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; background: var(--c); color: #17132b; }
+  .mv small { font-size: 11px; font-weight: 500; color: var(--muted); }
+  .rule { display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-size: 12px; margin-top: 14px; flex-wrap: wrap; }
+
+  .result { text-align: center; padding-top: 6px; }
+  .result h2 { font-family: var(--display); font-size: 26px; margin: 0; }
+  .result.win h2 { color: var(--mint); }
+  .result.lose h2 { color: var(--coral); }
+  .rw { display: flex; gap: 16px; justify-content: center; margin: 12px 0 18px; font-weight: 600; }
+  .rw span { display: flex; align-items: center; gap: 6px; }
+  .rw .ic { color: var(--amber); }
+  .result .ghost { margin-top: 8px; }
+
+  /* Выбор питомца */
+  .pickrow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 18px; }
+  .ptile { padding: 6px 4px 8px; border-radius: 16px; background: var(--ink2); border: 2px solid transparent; font-size: 12px; font-weight: 600; text-align: center; color: var(--muted); }
+  .ptile.on { border-color: var(--coral); color: var(--text); }
+  .ptile svg { width: 100%; height: auto; display: block; }
+  .field-in { width: 100%; margin: 18px 0 14px; padding: 15px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--ink2); color: var(--text); font-size: 16px; font-family: inherit; user-select: text; -webkit-user-select: text; }
+
+  /* Навигация и уведомления */
+  .nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); width: calc(100% - 28px); max-width: 420px;
+    display: flex; gap: 4px; padding: 6px; border-radius: 22px; background: rgba(34,28,61,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line); z-index: 5; }
+  .nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; border-radius: 16px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .nav button.on { background: var(--ink3); color: var(--text); }
+  .nav button.on .ic { color: var(--coral); }
+  .toasts { position: fixed; top: 64px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 9; pointer-events: none; }
+  .toast { background: rgba(23,19,43,.94); border: 1px solid var(--line); padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; animation: tin .25s ease-out; }
+  @keyframes tin { from { opacity: 0; transform: translateY(-8px); } }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div id="app"></div>
-<nav class="nav" id="nav" style="display:none">
-  <button data-t="pet"><span>🐾</span>Питомец</button>
-  <button data-t="wardrobe"><span>👗</span>Гардероб</button>
-  <button data-t="arena"><span>⚔️</span>Арена</button>
-</nav>
+<nav class="nav" id="nav" style="display:none"></nav>
+<div class="toasts" id="toasts"></div>
 
 <script>
 const tg = window.Telegram?.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor('#17132b'); tg.setBackgroundColor('#17132b'); } catch (e) {}
+}
 
-// ---------- Данные ----------
-const SPECIES = ['🐱', '🐶', '🐰', '🦊', '🐼'];
+/* ---------- Иконки ---------- */
+const ICON = {
+  coin: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',
+  trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+  heart: '<path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/>',
+  bowl: '<path d="M3 11h18a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8z"/><path d="M8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/>',
+  game: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M15.5 11h.01M18 13.5h.01"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  gift: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 13h18M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/>',
+  sword: '<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/>',
+  spark: '<path d="M12 3l2.2 5.3L20 10l-5.8 1.7L12 17l-2.2-5.3L4 10l5.8-1.7L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/>',
+  paw: '<circle cx="7" cy="9" r="2"/><circle cx="12" cy="6.5" r="2"/><circle cx="17" cy="9" r="2"/><path d="M12 12c-3 0-5.5 3-5.5 5.2 0 1.6 1.3 2.3 3 2 1-.2 1.7-.5 2.5-.5s1.5.3 2.5.5c1.7.3 3-.4 3-2C17.5 15 15 12 12 12z"/>',
+  shirt: '<path d="M8 3L3 6l2.5 4L8 9v12h8V9l2.5 1L21 6l-5-3a4 4 0 0 1-8 0z"/>',
+  arena: '<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/>',
+  check: '<path d="M5 12l5 5 9-9"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+};
+const ic = (n, s = 20) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* ---------- Питомцы (векторные) ---------- */
+const SP = {
+  cat:   { name: 'Кот',    body: '#ffb86b', belly: '#ffe8cc', inner: '#ff8fa3', ear: 'cat' },
+  fox:   { name: 'Лис',    body: '#ff7a45', belly: '#fff1e6', inner: '#ffc9b0', ear: 'fox' },
+  bunny: { name: 'Кролик', body: '#e6e0ff', belly: '#ffffff', inner: '#ffb3c7', ear: 'bunny' },
+  bear:  { name: 'Мишка',  body: '#b98a62', belly: '#ecd2b4', inner: '#8f6a48', ear: 'bear' },
+  dog:   { name: 'Пёс',    body: '#9ad0ff', belly: '#eaf6ff', inner: '#4f9fe6', ear: 'dog' },
+};
+const EARS = {
+  cat: (s) => ({ back:
+    `<polygon points="46,94 50,38 94,70" fill="${s.body}"/><polygon points="154,94 150,38 106,70" fill="${s.body}"/>` +
+    `<polygon points="57,84 58,54 80,70" fill="${s.inner}"/><polygon points="143,84 142,54 120,70" fill="${s.inner}"/>` }),
+  fox: (s) => ({ back:
+    `<path d="M150 160 Q198 154 188 104 Q172 136 146 140 Z" fill="${s.body}"/><path d="M188 104 Q196 128 176 142 Q184 126 188 104Z" fill="#fff"/>` +
+    `<polygon points="44,96 46,24 98,68" fill="${s.body}"/><polygon points="156,96 154,24 102,68" fill="${s.body}"/>` +
+    `<polygon points="55,86 54,48 82,70" fill="${s.inner}"/><polygon points="145,86 146,48 118,70" fill="${s.inner}"/>` }),
+  bunny: (s) => ({ back:
+    `<g transform="rotate(-8 76 84)"><ellipse cx="76" cy="46" rx="15" ry="38" fill="${s.body}"/><ellipse cx="76" cy="48" rx="7" ry="26" fill="${s.inner}"/></g>` +
+    `<g transform="rotate(8 124 84)"><ellipse cx="124" cy="46" rx="15" ry="38" fill="${s.body}"/><ellipse cx="124" cy="48" rx="7" ry="26" fill="${s.inner}"/></g>` }),
+  bear: (s) => ({ back:
+    `<circle cx="56" cy="76" r="20" fill="${s.body}"/><circle cx="144" cy="76" r="20" fill="${s.body}"/>` +
+    `<circle cx="56" cy="76" r="10" fill="${s.inner}"/><circle cx="144" cy="76" r="10" fill="${s.inner}"/>` }),
+  dog: (s) => ({ back:
+    `<ellipse cx="36" cy="106" rx="16" ry="34" fill="${s.inner}" transform="rotate(18 36 106)"/><ellipse cx="164" cy="106" rx="16" ry="34" fill="${s.inner}" transform="rotate(-18 164 106)"/>` }),
+};
+
+/* Аксессуары: координаты совпадают с питомцем (viewBox 0 0 200 200) */
+const ACC = {
+  h1: '<g transform="translate(130 72) rotate(18)"><path d="M0 0L-26 -15L-26 15Z" fill="#ff5d8f"/><path d="M0 0L26 -15L26 15Z" fill="#ff5d8f"/><circle r="7" fill="#ff9dbd"/></g>',
+  h2: '<path d="M60 78Q60 34 100 34Q140 34 140 78Z" fill="#3b82f6"/><path d="M134 70Q172 68 177 83Q150 88 133 80Z" fill="#2563eb"/><circle cx="100" cy="33" r="5" fill="#93c5fd"/>',
+  h3: '<ellipse cx="100" cy="70" rx="46" ry="9" fill="#1f1b3a"/><rect x="72" y="22" width="56" height="48" rx="5" fill="#2a2450"/><rect x="72" y="52" width="56" height="10" fill="#ff5d8f"/><ellipse cx="100" cy="22" rx="28" ry="5" fill="#3a3170"/>',
+  h4: '<path d="M66 72L68 34L86 52L100 26L114 52L132 34L134 72Z" fill="#ffc24b"/><rect x="66" y="66" width="68" height="8" rx="3" fill="#f5a524"/><circle cx="100" cy="52" r="4" fill="#ff5d8f"/><circle cx="76" cy="58" r="3" fill="#4cc9f0"/><circle cx="124" cy="58" r="3" fill="#4cc9f0"/>',
+  f1: '<g fill="rgba(255,255,255,.14)" stroke="#f4f2ff" stroke-width="4"><circle cx="76" cy="112" r="17"/><circle cx="124" cy="112" r="17"/></g><path d="M93 111Q100 106 107 111" stroke="#f4f2ff" stroke-width="4" fill="none"/>',
+  f2: '<path d="M64 130Q100 124 136 130Q140 160 100 168Q60 160 64 130Z" fill="#c9e7ff" stroke="#8cc7f5" stroke-width="3"/><path d="M76 142H124M78 152H122" stroke="#8cc7f5" stroke-width="3" stroke-linecap="round"/>',
+  f3: '<path d="M56 100H94V114Q94 128 76 128Q58 128 56 114Z" fill="#14112b"/><path d="M106 100H144V114Q142 128 124 128Q106 128 106 114Z" fill="#14112b"/><path d="M94 104H106" stroke="#14112b" stroke-width="5"/><path d="M62 106L74 106" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>',
+};
+
+function petSVG(key, o = {}) {
+  const s = SP[key] || SP.cat;
+  const mood = o.mood ?? 80, energy = o.energy ?? 80;
+  const sleepy = energy < 25;
+  const dark = '#241a3a';
+  const ears = EARS[s.ear](s);
+  const eye = (cx) => sleepy
+    ? `<path d="M${cx - 8} 112Q${cx} 118 ${cx + 8} 112" fill="none" stroke="${dark}" stroke-width="3.5" stroke-linecap="round"/>`
+    : `<g class="eye"><ellipse cx="${cx}" cy="112" rx="8" ry="9.5" fill="${dark}"/><circle cx="${cx + 3}" cy="108" r="2.8" fill="#fff"/></g>`;
+  const line = (d) => `<path d="${d}" fill="none" stroke="${dark}" stroke-width="3.5" stroke-linecap="round"/>`;
+  const mouth = o.face === 'f2' ? '' : mood > 55 ? line('M90 139Q100 150 110 139') : mood > 25 ? line('M91 143H109') : line('M90 148Q100 138 110 148');
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="100" cy="189" rx="56" ry="8" fill="rgba(0,0,0,.22)"/>
+    ${ears.back}
+    <ellipse cx="74" cy="182" rx="20" ry="9" fill="${s.body}"/><ellipse cx="126" cy="182" rx="20" ry="9" fill="${s.body}"/>
+    <ellipse cx="100" cy="126" rx="64" ry="58" fill="${s.body}"/>
+    <ellipse cx="100" cy="152" rx="34" ry="28" fill="${s.belly}"/>
+    <ellipse cx="72" cy="90" rx="18" ry="8" fill="#fff" opacity=".28" transform="rotate(-24 72 90)"/>
+    <ellipse cx="60" cy="131" rx="9" ry="6" fill="${s.inner}" opacity=".6"/><ellipse cx="140" cy="131" rx="9" ry="6" fill="${s.inner}" opacity=".6"/>
+    ${eye(76)}${eye(124)}
+    <ellipse cx="100" cy="127" rx="5.5" ry="4" fill="${dark}"/>
+    ${mouth}
+    ${o.face ? ACC[o.face] : ''}${o.hat ? ACC[o.hat] : ''}
+  </svg>`;
+}
+
+/* ---------- Данные ---------- */
 const ITEMS = {
   hat: [
-    { id: 'h1', e: '🎀', n: 'Бантик', p: 20 },
-    { id: 'h2', e: '🧢', n: 'Кепка', p: 30 },
-    { id: 'h3', e: '🎩', n: 'Цилиндр', p: 60 },
-    { id: 'h4', e: '👑', n: 'Корона', p: 150 },
+    { id: 'h1', n: 'Бантик', p: 20 }, { id: 'h2', n: 'Кепка', p: 30 },
+    { id: 'h3', n: 'Цилиндр', p: 60 }, { id: 'h4', n: 'Корона', p: 150 },
   ],
   face: [
-    { id: 'f1', e: '👓', n: 'Очки', p: 25 },
-    { id: 'f2', e: '😷', n: 'Маска', p: 30 },
-    { id: 'f3', e: '🕶️', n: 'Тёмные очки', p: 40 },
+    { id: 'f1', n: 'Очки', p: 25 }, { id: 'f2', n: 'Маска', p: 30 }, { id: 'f3', n: 'Тёмные очки', p: 40 },
   ],
   bg: [
-    { id: 'b1', e: '🌿', n: 'Лужайка', p: 40, css: 'linear-gradient(#2e6b3a,#8fd18a)' },
-    { id: 'b2', e: '🌇', n: 'Закат', p: 60, css: 'linear-gradient(#ff7e5f,#feb47b)' },
-    { id: 'b3', e: '🌊', n: 'Море', p: 80, css: 'linear-gradient(#1a6fa3,#8fd3f4)' },
-    { id: 'b4', e: '🌌', n: 'Космос', p: 100, css: 'linear-gradient(#0b0b2b,#4b2c7a)' },
+    { id: 'b1', n: 'Лужайка', p: 40, css: 'linear-gradient(165deg,#3fd48a,#1b8f6a)' },
+    { id: 'b2', n: 'Закат',   p: 60, css: 'linear-gradient(165deg,#ff9a5a,#d9467b)' },
+    { id: 'b3', n: 'Море',    p: 80, css: 'linear-gradient(165deg,#3ec5f2,#2757d8)' },
+    { id: 'b4', n: 'Космос',  p: 100, css: 'linear-gradient(165deg,#3a2a8c,#0d0a2e)' },
   ],
 };
-const SLOT_NAMES = { hat: 'Головной убор', face: 'Лицо', bg: 'Фон' };
-const DEFAULT_BG = 'linear-gradient(#2a2640,#3b3560)';
+const SLOT_NAMES = { hat: 'Шляпы', face: 'Лицо', bg: 'Фон' };
+const DEFAULT_BG = 'linear-gradient(165deg,#8b6cff,#4b2fd0)';
+const PREVIEW_BOX = { hat: '34 14 150 74', face: '46 92 108 84' };
+const NEEDS = [
+  { k: 'hunger', n: 'Сытость', c: 'var(--amber)', i: 'bowl' },
+  { k: 'mood', n: 'Настроение', c: 'var(--coral)', i: 'heart' },
+  { k: 'energy', n: 'Энергия', c: 'var(--sky)', i: 'bolt' },
+];
+const LEAGUES = [
+  { n: 'Бронза', min: 0, c: '#e0a070' }, { n: 'Серебро', min: 50, c: '#cfd6e6' },
+  { n: 'Золото', min: 150, c: '#ffc24b' }, { n: 'Платина', min: 300, c: '#7ae7ff' },
+];
 const OPP_NAMES = ['Рекс', 'Пушок', 'Тень', 'Громила', 'Искра', 'Бублик', 'Ниндзя', 'Шторм'];
-const OPP_SPECIES = ['🐺', '🦁', '🐯', '🐻', '🐸', '🐵'];
 const BEATS = { atk: 'trk', trk: 'def', def: 'atk' };
-const MOVE_LABEL = { atk: '⚔️ Атака', trk: '🌀 Хитрость', def: '🛡 Защита' };
+const MOVES = {
+  atk: { n: 'Атака', i: 'sword', c: 'var(--coral)', h: 'бьёт хитрость' },
+  trk: { n: 'Хитрость', i: 'spark', c: 'var(--violet)', h: 'бьёт защиту' },
+  def: { n: 'Защита', i: 'shield', c: 'var(--sky)', h: 'бьёт атаку' },
+};
 
 let S = {
   species: null, name: 'Питомец', coins: 30, xp: 0, level: 1,
@@ -109,12 +300,15 @@ let S = {
   wins: 0, losses: 0, rating: 0, last: Date.now(), daily: '',
 };
 let tab = 'pet';
-let B = null; // текущий бой
+let B = null;                       // текущий бой
+let W = { tab: 'hat', sel: null };  // гардероб: вкладка и выбранная вещь
+let PK = { sp: 'cat', name: '' };   // экран выбора питомца
 
-// ---------- Утилиты ----------
+/* ---------- Утилиты ---------- */
 const $ = (s) => document.querySelector(s);
 const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const need = () => 20 + S.level * 15;
 const haptic = (t = 'light') => { try { tg?.HapticFeedback?.impactOccurred(t); } catch (e) {} };
@@ -122,13 +316,14 @@ const findItem = (slot, id) => ITEMS[slot].find((i) => i.id === id);
 const careMult = () => 0.7 + 0.3 * ((S.hunger + S.mood + S.energy) / 300);
 
 function toast(msg) {
+  const box = $('#toasts');
   const t = document.createElement('div');
   t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), 1600);
+  box.appendChild(t);
+  setTimeout(() => t.remove(), 1800);
 }
 
-// ---------- Сохранение ----------
+/* ---------- Сохранение ---------- */
 function save() {
   S.last = Date.now();
   const d = JSON.stringify(S);
@@ -140,6 +335,7 @@ function load(cb) {
   const finish = (raw) => {
     if (done) return; done = true;
     if (raw) { try { S = { ...S, ...JSON.parse(raw) }; } catch (e) {} }
+    if (!SP[S.species]) S.species = null;   // старые сохранения со смайликами: выбрать питомца заново
     decay(Math.min((Date.now() - S.last) / 60000, 240));
     cb();
   };
@@ -150,7 +346,7 @@ function load(cb) {
   } else finish(local());
 }
 
-// ---------- Логика питомца ----------
+/* ---------- Логика питомца ---------- */
 function decay(mins) {
   S.hunger = clamp(S.hunger - 2 * mins);
   S.mood = clamp(S.mood - 1.5 * mins);
@@ -158,187 +354,251 @@ function decay(mins) {
 }
 function addXp(n) {
   S.xp += n;
-  while (S.xp >= need()) { S.xp -= need(); S.level++; toast('🎉 Уровень ' + S.level + '!'); haptic('heavy'); }
+  while (S.xp >= need()) { S.xp -= need(); S.level++; toast('Новый уровень: ' + S.level); haptic('heavy'); }
 }
+const dailyReady = () => S.daily !== new Date().toDateString();
 function act(kind) {
   if (kind === 'feed') {
     if (S.coins < 5) return toast('Не хватает монет');
     S.coins -= 5; S.hunger = clamp(S.hunger + 30); S.mood = clamp(S.mood + 3); addXp(4);
   } else if (kind === 'play') {
-    if (S.energy < 10) return toast('Питомец устал, пусть поспит');
+    if (S.energy < 10) return toast('Питомец устал, уложите его спать');
     S.mood = clamp(S.mood + 15); S.energy = clamp(S.energy - 10); S.coins += 3; addXp(5);
   } else if (kind === 'sleep') {
-    if (S.energy > 85) return toast('Питомец и так бодр');
+    if (S.energy > 85) return toast('Питомец полон сил');
     S.energy = clamp(S.energy + 50); addXp(2);
   } else if (kind === 'daily') {
-    const today = new Date().toDateString();
-    if (S.daily === today) return toast('Бонус уже получен, приходи завтра');
-    S.daily = today; S.coins += 50; toast('🎁 +50 монет');
+    if (!dailyReady()) return toast('Подарок уже получен, приходите завтра');
+    S.daily = new Date().toDateString(); S.coins += 50; toast('Подарок: 50 монет');
   }
   haptic(); save(); render();
 }
 
-// ---------- Гардероб ----------
-function buyOrEquip(slot, id) {
-  const it = findItem(slot, id);
-  if (!S.owned.includes(id)) {
-    if (S.coins < it.p) return toast('Не хватает монет');
-    S.coins -= it.p; S.owned.push(id); toast('Куплено: ' + it.n);
+/* ---------- Гардероб ---------- */
+function wApply() {
+  const slot = W.tab, id = W.sel;
+  if (!id) return;
+  if (id === 'none') { S.eq[slot] = null; }
+  else {
+    const it = findItem(slot, id);
+    if (!S.owned.includes(id)) {
+      if (S.coins < it.p) return toast('Не хватает монет');
+      S.coins -= it.p; S.owned.push(id); S.eq[slot] = id; toast('Куплено: ' + it.n);
+    } else if (S.eq[slot] === id) { S.eq[slot] = null; }
+    else { S.eq[slot] = id; }
   }
-  S.eq[slot] = id; haptic('medium'); save(); render();
+  W.sel = null; haptic('medium'); save(); render();
 }
-function unequip(slot) { S.eq[slot] = null; save(); render(); }
 
-// ---------- Арена (тренировочные бои с ботом) ----------
+/* ---------- Арена (тренировочные бои с компьютером) ---------- */
 function stats(lvl, mult = 1) { return { max: 40 + lvl * 12, atk: (6 + lvl * 2) * mult }; }
 function startBattle() {
-  if (S.energy < 10) return toast('Нужно хотя бы 10 энергии');
+  if (S.energy < 10) return toast('Для боя нужно хотя бы 10 энергии');
   S.energy = clamp(S.energy - 10);
   const me = stats(S.level, careMult());
   const lvl = Math.max(1, S.level + Math.round(rnd(-1, 1)));
   const o = stats(lvl, rnd(0.9, 1.1));
   B = {
     me: { hp: me.max, max: me.max, atk: me.atk },
-    opp: { hp: o.max, max: o.max, atk: o.atk, lvl,
-      name: OPP_NAMES[Math.floor(Math.random() * OPP_NAMES.length)],
-      e: OPP_SPECIES[Math.floor(Math.random() * OPP_SPECIES.length)] },
-    log: 'Выбери ход. Атака бьёт Хитрость, Хитрость бьёт Защиту, Защита бьёт Атаку.',
-    over: false, win: false,
+    opp: { hp: o.max, max: o.max, atk: o.atk, lvl, name: pick(OPP_NAMES), sp: pick(Object.keys(SP)), hue: pick([0, 40, 140, 200, 280]) },
+    log: 'Выберите ход.', hit: { me: 0, opp: 0 }, over: false, win: false, reward: null,
   };
   save(); render();
 }
 function play(move) {
   if (!B || B.over) return;
-  const om = ['atk', 'trk', 'def'][Math.floor(Math.random() * 3)];
+  const om = pick(['atk', 'trk', 'def']);
   const dmg = (a) => Math.max(1, Math.round(a * rnd(0.8, 1.2)));
-  let text = `Ты: ${MOVE_LABEL[move]} · ${esc(B.opp.name)}: ${MOVE_LABEL[om]}. `;
+  let toOpp = 0, toMe = 0, text = `${MOVES[move].n} против «${MOVES[om].n}». `;
   if (move === om) {
-    const a = Math.round(dmg(B.me.atk) * 0.5), b = Math.round(dmg(B.opp.atk) * 0.5);
-    B.opp.hp -= a; B.me.hp -= b; text += `Ничья: оба получают урон (${a} и ${b}).`;
+    toOpp = Math.round(dmg(B.me.atk) * 0.5); toMe = Math.round(dmg(B.opp.atk) * 0.5);
+    text += 'Ничья, оба получают урон.';
   } else if (BEATS[move] === om) {
-    const a = Math.round(dmg(B.me.atk) * 1.5); B.opp.hp -= a; text += `Ты попал! −${a} у соперника.`;
+    toOpp = Math.round(dmg(B.me.atk) * 1.5); text += 'Вы попали!';
   } else {
-    const b = Math.round(dmg(B.opp.atk) * 1.5); B.me.hp -= b; text += `Соперник попал! −${b} у тебя.`;
+    toMe = Math.round(dmg(B.opp.atk) * 1.5); text += `${esc(B.opp.name)} попал!`;
   }
-  B.me.hp = Math.max(0, B.me.hp); B.opp.hp = Math.max(0, B.opp.hp);
-  B.log = text; haptic('medium');
+  B.opp.hp = Math.max(0, B.opp.hp - toOpp); B.me.hp = Math.max(0, B.me.hp - toMe);
+  B.hit = { me: toMe, opp: toOpp }; B.log = text; haptic('medium');
   if (B.me.hp <= 0 || B.opp.hp <= 0) {
-    B.over = true; B.win = B.opp.hp <= 0 && B.me.hp > 0 || (B.opp.hp <= 0 && B.me.hp <= 0);
-    if (B.win) { S.wins++; S.rating += 10; S.coins += 20 + S.level * 3; addXp(15); B.log += ' 🏆 Победа! +' + (20 + S.level * 3) + ' монет'; }
-    else { S.losses++; S.rating = Math.max(0, S.rating - 5); S.coins += 5; addXp(5); B.log += ' Поражение. +5 монет'; }
+    B.over = true; B.win = B.opp.hp <= 0;
+    if (B.win) {
+      const c = 20 + S.level * 3;
+      S.wins++; S.rating += 10; S.coins += c; addXp(15);
+      B.reward = { coins: c, rating: '+10' };
+      try { tg?.HapticFeedback?.notificationOccurred('success'); } catch (e) {}
+    } else {
+      S.losses++; S.rating = Math.max(0, S.rating - 5); S.coins += 5; addXp(5);
+      B.reward = { coins: 5, rating: '−5' };
+    }
     save();
   }
   render();
 }
 
-// ---------- Отрисовка ----------
-function stageHTML() {
-  const bg = S.eq.bg ? findItem('bg', S.eq.bg).css : DEFAULT_BG;
-  const hat = S.eq.hat ? `<span class="hat">${findItem('hat', S.eq.hat).e}</span>` : '';
-  const face = S.eq.face ? `<span class="face">${findItem('face', S.eq.face).e}</span>` : '';
-  return `<div class="stage" style="background:${bg}"><div class="pet">${S.species}${hat}${face}</div></div>`;
+/* ---------- Отрисовка ---------- */
+const bar = (v, color) => `<div class="track"><i style="width:${Math.round(clamp(v))}%;background:${color}"></i></div>`;
+
+function badge() {
+  const f = clamp(S.xp / need(), 0, 1), C = 2 * Math.PI * 17;
+  return `<div class="lvl"><svg viewBox="0 0 40 40" width="44" height="44">
+    <circle cx="20" cy="20" r="17" fill="rgba(15,10,40,.38)" stroke="rgba(255,255,255,.22)" stroke-width="3"/>
+    <circle cx="20" cy="20" r="17" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - f)).toFixed(1)}" transform="rotate(-90 20 20)"/>
+  </svg><b>${S.level}</b></div>`;
 }
-const bar = (v, cls = '') => `<div class="bar ${cls}"><i style="width:${Math.round(v)}%"></i></div>`;
-const topHTML = () => `<div class="top"><span class="chip">💰 ${S.coins}</span><span class="chip">⭐ Ур. ${S.level}</span><span class="chip">🏅 ${S.rating}</span></div>`;
+const topHTML = () => `<div class="top">${badge()}<div class="pills">
+  <div class="pill">${ic('coin', 16)}<span>${S.coins}</span></div>
+  <div class="pill r">${ic('trophy', 16)}<span>${S.rating}</span></div></div></div>`;
+
+function stageHTML(preview = {}, compact = false) {
+  const eq = { ...S.eq, ...preview };
+  const bg = eq.bg ? findItem('bg', eq.bg).css : DEFAULT_BG;
+  return `<div class="stage ${compact ? 'compact' : ''}" style="background:${bg}">${topHTML()}
+    <div class="pet">${petSVG(S.species, { hat: eq.hat, face: eq.face, mood: S.mood, energy: S.energy })}</div></div>`;
+}
 
 function viewPick() {
-  let chosen = SPECIES[0];
-  $('#nav').style.display = 'none';
-  $('#app').innerHTML = `
-    <div class="card" style="text-align:center">
-      <div class="name">Выбери питомца</div>
-      <div class="pick">${SPECIES.map((s, i) => `<span data-s="${s}" class="${i === 0 ? 'on' : ''}">${s}</span>`).join('')}</div>
-      <input class="t" id="pname" maxlength="14" placeholder="Имя питомца">
-      <button class="b" id="go" style="width:100%;margin-top:12px">Начать</button>
+  return `<div class="stage compact" style="background:${DEFAULT_BG}"><div class="pet">${petSVG(PK.sp)}</div></div>
+    <div class="sheet">
+      <h1>Выберите питомца</h1>
+      <div class="sub">Его можно кормить, одевать и отправлять на арену.</div>
+      <div class="pickrow">${Object.keys(SP).map((k) => `<button class="ptile ${PK.sp === k ? 'on' : ''}" data-do="pick" data-s="${k}">${petSVG(k)}${SP[k].name}</button>`).join('')}</div>
+      <input class="field-in" id="pname" maxlength="14" placeholder="Как его зовут?" value="${esc(PK.name)}">
+      <button class="primary" data-do="go">Начать</button>
     </div>`;
-  document.querySelectorAll('.pick span').forEach((el) => el.onclick = () => {
-    chosen = el.dataset.s;
-    document.querySelectorAll('.pick span').forEach((x) => x.classList.toggle('on', x === el));
-  });
-  $('#go').onclick = () => {
-    S.species = chosen; S.name = ($('#pname').value || 'Питомец').trim().slice(0, 14);
-    S.last = Date.now(); save(); render();
-  };
 }
 
 function viewPet() {
-  return `${topHTML()}${stageHTML()}
-    <div class="card">
-      <div class="row"><div class="name">${esc(S.name)}</div><div class="sub">${S.xp}/${need()} XP</div></div>
-      ${bar(S.xp / need() * 100)}
-      <div class="sub">🍖 Сытость</div>${bar(S.hunger)}
-      <div class="sub">😊 Настроение</div>${bar(S.mood)}
-      <div class="sub">⚡ Энергия</div>${bar(S.energy)}
-      <div class="btns">
-        <button class="b" data-a="feed">🍖 Кормить (5💰)</button>
-        <button class="b" data-a="play">🎾 Играть</button>
-        <button class="b" data-a="sleep">😴 Спать</button>
-        <button class="b alt" data-a="daily">🎁 Бонус дня</button>
-      </div>
+  const claimed = !dailyReady();
+  const acts = [
+    { d: 'feed', n: 'Кормить', i: 'bowl', c: 'var(--amber)', s: `${ic('coin', 12)}5`, off: S.coins < 5 },
+    { d: 'play', n: 'Играть', i: 'game', c: 'var(--mint)', s: '+3 монеты', off: S.energy < 10 },
+    { d: 'sleep', n: 'Спать', i: 'moon', c: 'var(--violet)', s: '+50 энергии', off: S.energy > 85 },
+    { d: 'daily', n: 'Подарок', i: 'gift', c: 'var(--coral)', s: claimed ? 'завтра' : '+50 монет', off: claimed, dot: !claimed },
+  ];
+  return `${stageHTML()}
+    <div class="sheet">
+      <div class="head"><div><h1>${esc(S.name)}</h1><div class="sub">${SP[S.species].name}, уровень ${S.level}</div></div></div>
+      <div class="xpline"><span>Опыт</span><span>${S.xp} / ${need()}</span></div>
+      ${bar(S.xp / need() * 100, 'linear-gradient(90deg,var(--coral),var(--amber))')}
+      <div class="meters">${NEEDS.map((n) => `<div class="meter"><span class="mi" style="--c:${n.c}">${ic(n.i, 16)}</span>
+        <div class="mm"><div class="ml"><span>${n.n}</span><b>${Math.round(S[n.k])}</b></div>${bar(S[n.k], n.c)}</div></div>`).join('')}</div>
+      <div class="acts">${acts.map((a) => `<button class="act" data-do="${a.d}" ${a.off ? 'disabled' : ''}>
+        ${a.dot ? '<span class="dot"></span>' : ''}<span class="ai" style="--c:${a.c}">${ic(a.i, 22)}</span>${a.n}<small>${a.s}</small></button>`).join('')}</div>
     </div>`;
 }
 
+function tileHTML(slot, it) {
+  const owned = S.owned.includes(it.id), worn = S.eq[slot] === it.id;
+  const preview = slot === 'bg'
+    ? `<div class="sw" style="background:${it.css}"></div>`
+    : `<svg viewBox="${PREVIEW_BOX[slot]}">${ACC[it.id]}</svg>`;
+  const state = worn ? `<span class="ts worn">${ic('check', 12)}Надето</span>`
+    : owned ? '<span class="ts">Куплено</span>' : `<span class="ts">${ic('coin', 12)}${it.p}</span>`;
+  return `<button class="tile ${W.sel === it.id ? 'sel' : ''}" data-do="sel" data-id="${it.id}"><div class="tp">${preview}</div><span class="tn">${it.n}</span>${state}</button>`;
+}
+
 function viewWardrobe() {
-  let html = topHTML() + stageHTML();
-  for (const slot of Object.keys(ITEMS)) {
-    html += `<div class="slot-title">${SLOT_NAMES[slot]}</div><div class="items">`;
-    html += `<div class="item ${S.eq[slot] ? '' : 'on'}" data-un="${slot}"><span class="e">🚫</span>Снять</div>`;
-    for (const it of ITEMS[slot]) {
-      const owned = S.owned.includes(it.id);
-      html += `<div class="item ${S.eq[slot] === it.id ? 'on' : ''}" data-slot="${slot}" data-id="${it.id}">
-        <span class="e">${it.e}</span>${it.n}<br>${owned ? 'есть' : it.p + ' 💰'}</div>`;
-    }
-    html += '</div>';
+  const slot = W.tab;
+  const preview = W.sel ? { [slot]: W.sel === 'none' ? null : W.sel } : {};
+  const none = `<button class="tile ${W.sel === 'none' ? 'sel' : ''}" data-do="sel" data-id="none"><div class="tp none">${ic('x', 28)}</div><span class="tn">Без вещи</span>
+    ${S.eq[slot] ? '<span class="ts">Снять</span>' : `<span class="ts worn">${ic('check', 12)}Выбрано</span>`}</button>`;
+  let label = 'Выберите вещь', off = true;
+  if (W.sel === 'none') { label = 'Снять'; off = !S.eq[slot]; }
+  else if (W.sel) {
+    const it = findItem(slot, W.sel);
+    if (!S.owned.includes(it.id)) { label = `Купить за ${it.p}`; off = S.coins < it.p; if (off) label = 'Не хватает монет'; }
+    else { label = S.eq[slot] === it.id ? 'Снять' : 'Надеть'; off = false; }
   }
-  return html;
+  return `${stageHTML(preview, true)}
+    <div class="sheet">
+      <div class="seg">${Object.keys(ITEMS).map((k) => `<button class="${k === slot ? 'on' : ''}" data-do="wtab" data-t="${k}">${SLOT_NAMES[k]}</button>`).join('')}</div>
+      <div class="grid">${none}${ITEMS[slot].map((it) => tileHTML(slot, it)).join('')}</div>
+      <button class="primary" data-do="apply" ${off ? 'disabled' : ''}>${label}</button>
+    </div>`;
+}
+
+function leagueInfo() {
+  let i = 0; LEAGUES.forEach((l, k) => { if (S.rating >= l.min) i = k; });
+  return { l: LEAGUES[i], next: LEAGUES[i + 1] };
 }
 
 function viewArena() {
   if (!B) {
-    return `${topHTML()}${stageHTML()}
-      <div class="card" style="text-align:center">
-        <div class="name">Арена</div>
-        <div class="sub" style="margin:6px 0">Победы: ${S.wins} · Поражения: ${S.losses}</div>
-        <div class="sub">Бой стоит 10 энергии. Чем лучше ухоженный питомец, тем он сильнее.</div>
-        <button class="b" id="fight" style="width:100%;margin-top:12px">⚔️ Найти соперника</button>
-        <div class="sub" style="margin-top:10px">Сейчас это тренировка против компьютера. Бои с реальными игроками подключаются через общую базу данных.</div>
+    const { l, next } = leagueInfo();
+    const total = S.wins + S.losses, rate = total ? Math.round(S.wins / total * 100) : 0;
+    return `${stageHTML({}, true)}
+      <div class="sheet">
+        <h1>Арена</h1>
+        <div class="league"><span class="lg" style="--lc:${l.c}">${ic('trophy', 26)}</span>
+          <div><b>${l.n}</b><div class="sub">${next ? `До лиги «${next.n}»: ${next.min - S.rating}` : 'Высшая лига'}</div></div></div>
+        <div class="stats"><div class="stat"><b>${S.wins}</b><span>Победы</span></div><div class="stat"><b>${S.losses}</b><span>Поражения</span></div><div class="stat"><b>${rate}%</b><span>Доля побед</span></div></div>
+        <button class="primary" data-do="fight">Найти соперника</button>
+        <div class="note">Бой стоит 10 энергии. Чем лучше ухожен питомец, тем он сильнее. Пока соперник это компьютер, бои с игроками появятся позже.</div>
       </div>`;
   }
   const mp = B.me.hp / B.me.max * 100, op = B.opp.hp / B.opp.max * 100;
-  return `${topHTML()}
-    <div class="card">
-      <div class="vs">
-        <div><div class="big">${S.species}</div><b>${esc(S.name)}</b>
-          <div class="bar hp ${mp < 30 ? 'low' : ''}"><i style="width:${mp}%"></i></div><span class="sub">${B.me.hp}/${B.me.max}</span></div>
-        <div><div class="big">${B.opp.e}</div><b>${esc(B.opp.name)}</b> <span class="sub">ур. ${B.opp.lvl}</span>
-          <div class="bar hp ${op < 30 ? 'low' : ''}"><i style="width:${op}%"></i></div><span class="sub">${B.opp.hp}/${B.opp.max}</span></div>
+  const dm = (n) => n > 0 ? `<span class="dmg">−${n}</span>` : '';
+  const rule = `<div class="rule">${['atk', 'trk', 'def', 'atk'].map((m, i, a) => `<span>${MOVES[m].n}</span>${i < a.length - 1 ? ic('chev', 12) : ''}`).join('')}</div>`;
+  const controls = B.over
+    ? `<div class="result ${B.win ? 'win' : 'lose'}"><h2>${B.win ? 'Победа' : 'Поражение'}</h2>
+        <div class="rw"><span>${ic('coin', 16)}+${B.reward.coins}</span><span>${ic('trophy', 16)}${B.reward.rating}</span></div>
+        <button class="primary" data-do="again">Ещё бой</button><button class="ghost" data-do="back">На арену</button></div>`
+    : `<div class="log">${B.log}</div>
+        <div class="moves">${Object.keys(MOVES).map((m) => `<button class="mv" data-do="move" data-m="${m}"><span class="mic" style="--c:${MOVES[m].c}">${ic(MOVES[m].i, 24)}</span>${MOVES[m].n}<small>${MOVES[m].h}</small></button>`).join('')}</div>${rule}`;
+  return `<div class="field">
+      <div class="hps">
+        <div class="hp ${mp < 30 ? 'low' : ''}"><div class="hpn">${esc(S.name)}</div><div class="hpl">ур. ${S.level}</div>${bar(mp, '')}<div class="hpv">${B.me.hp} / ${B.me.max}</div></div>
+        <div class="hp r ${op < 30 ? 'low' : ''}"><div class="hpn">${esc(B.opp.name)}</div><div class="hpl">ур. ${B.opp.lvl}</div>${bar(op, '')}<div class="hpv">${B.opp.hp} / ${B.opp.max}</div></div>
       </div>
-      <div class="log">${B.log}</div>
-      ${B.over
-        ? `<div class="btns"><button class="b" id="again">Ещё бой</button><button class="b alt" id="back">Назад</button></div>`
-        : `<div class="moves">${Object.keys(MOVE_LABEL).map((m) => `<button class="b" data-m="${m}">${MOVE_LABEL[m]}</button>`).join('')}</div>`}
-    </div>`;
+      <div class="fighters">
+        <div class="fighter me ${B.hit.me ? 'hit' : ''}"><div class="mir"><div class="fsvg">${petSVG(S.species, { hat: S.eq.hat, face: S.eq.face, mood: S.mood, energy: S.energy })}</div></div>${dm(B.hit.me)}</div>
+        <div class="fighter opp ${B.hit.opp ? 'hit' : ''}"><div class="mir"><div class="fsvg" style="filter:hue-rotate(${B.opp.hue}deg)">${petSVG(B.opp.sp, { mood: 60, energy: 70 })}</div></div>${dm(B.hit.opp)}</div>
+      </div>
+    </div>
+    <div class="sheet" style="margin-top:-22px;min-height:0">${controls}</div>`;
+}
+
+function navHTML() {
+  const items = [['pet', 'paw', 'Питомец'], ['wardrobe', 'shirt', 'Гардероб'], ['arena', 'arena', 'Арена']];
+  return items.map(([t, i, n]) => `<button class="${tab === t ? 'on' : ''}" data-do="tab" data-t="${t}">${ic(i, 22)}${n}</button>`).join('');
 }
 
 function render() {
-  if (!S.species) return viewPick();
-  $('#nav').style.display = 'flex';
-  document.querySelectorAll('.nav button').forEach((b) => b.classList.toggle('active', b.dataset.t === tab));
+  const nav = $('#nav');
+  if (!S.species) { nav.style.display = 'none'; $('#app').innerHTML = viewPick(); return; }
+  nav.style.display = 'flex'; nav.innerHTML = navHTML();
   $('#app').innerHTML = tab === 'pet' ? viewPet() : tab === 'wardrobe' ? viewWardrobe() : viewArena();
-  document.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => act(b.dataset.a));
-  document.querySelectorAll('[data-slot]').forEach((b) => b.onclick = () => buyOrEquip(b.dataset.slot, b.dataset.id));
-  document.querySelectorAll('[data-un]').forEach((b) => b.onclick = () => unequip(b.dataset.un));
-  document.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => play(b.dataset.m));
-  $('#fight') && ($('#fight').onclick = startBattle);
-  $('#again') && ($('#again').onclick = startBattle);
-  $('#back') && ($('#back').onclick = () => { B = null; render(); });
 }
 
-document.querySelectorAll('.nav button').forEach((b) => b.onclick = () => { tab = b.dataset.t; render(); });
+/* ---------- Действия по нажатию ---------- */
+const DO = {
+  feed: () => act('feed'), play: () => act('play'), sleep: () => act('sleep'), daily: () => act('daily'),
+  tab: (d) => { tab = d.t; render(); },
+  wtab: (d) => { W.tab = d.t; W.sel = null; render(); },
+  sel: (d) => { W.sel = W.sel === d.id ? null : d.id; render(); },
+  apply: () => wApply(),
+  fight: () => startBattle(), again: () => startBattle(),
+  back: () => { B = null; render(); },
+  move: (d) => play(d.m),
+  pick: (d) => { const el = $('#pname'); if (el) PK.name = el.value; PK.sp = d.s; render(); },
+  go: () => {
+    const el = $('#pname'); const nm = (el ? el.value : PK.name) || '';
+    S.species = PK.sp; S.name = nm.trim().slice(0, 14) || 'Питомец';
+    S.last = Date.now(); save(); render();
+  },
+};
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-do]');
+  if (!t || t.disabled) return;
+  const f = DO[t.dataset.do];
+  if (f) f(t.dataset);
+});
 
+/* ---------- Запуск ---------- */
 load(() => {
   render();
-  setInterval(() => { decay(0.5); if (S.species && !B) render(); }, 30000);
+  setInterval(() => { decay(0.5); if (S.species && tab === 'pet' && !document.activeElement?.closest?.('button')) render(); }, 30000);
   setInterval(() => { if (S.species) save(); }, 10000);
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.species) save(); });
